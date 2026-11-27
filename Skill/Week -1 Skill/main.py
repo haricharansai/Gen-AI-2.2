@@ -18,7 +18,7 @@ client = genai.Client(api_key=api_key)
 # Step 4: Send prompt to Gemini
 response = client.models.generate_content(
     model="gemini-2.5-flash",
-    contents="What is Artificial Intelligence? "
+    contents="What is cloud?? "
 )
 
 # Step 5: Display response
