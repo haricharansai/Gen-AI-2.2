@@ -11,6 +11,7 @@ import type {
   Attachment,
   ChatMessage,
   ChatThread,
+  LLMProvider,
   RegulationScope,
   ResponseStyle,
   ThemeMode,
@@ -26,6 +27,7 @@ const STORAGE_KEYS = {
   activeThread: "klh_ai_active_thread",
   scope: "klh_ai_scope",
   style: "klh_ai_style",
+  provider: "klh_ai_provider",
 };
 
 function loadExplicitSession(): UserAccount | null {
@@ -87,6 +89,10 @@ export default function App() {
     const saved = localStorage.getItem(STORAGE_KEYS.style);
     return (saved as ResponseStyle) || "balanced";
   });
+  const [llmProvider, setLlmProvider] = useState<LLMProvider>(() => {
+    const saved = localStorage.getItem(STORAGE_KEYS.provider);
+    return saved === "ollama" ? "ollama" : "gemini";
+  });
 
   const [isSidebarOpenDesktop, setIsSidebarOpenDesktop] = useState(true);
   const [isSidebarOpenMobile, setIsSidebarOpenMobile] = useState(false);
@@ -140,6 +146,10 @@ export default function App() {
     localStorage.setItem(STORAGE_KEYS.style, responseStyle);
   }, [responseStyle]);
 
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.provider, llmProvider);
+  }, [llmProvider]);
+
   const handleNewChat = useCallback(() => {
     setActiveThreadId(null);
     setActiveView("chat");
@@ -184,6 +194,7 @@ export default function App() {
           scope: activeScope,
           userRole: user?.role ?? "student",
           responseStyle,
+          provider: llmProvider,
           attachment: attachment ?? null,
         }),
       });
@@ -598,6 +609,7 @@ export default function App() {
               theme={theme}
               defaultScope={scope}
               responseStyle={responseStyle}
+              llmProvider={llmProvider}
               user={user}
               onToggleTheme={(mode) => setTheme(mode)}
               onChangeDefaultScope={(nextScope) => {
@@ -607,6 +619,14 @@ export default function App() {
               onChangeResponseStyle={(nextStyle) => {
                 setResponseStyle(nextStyle);
                 showToast("Response format updated.");
+              }}
+              onChangeLLMProvider={(nextProvider) => {
+                setLlmProvider(nextProvider);
+                showToast(
+                  nextProvider === "ollama"
+                    ? "Local Ollama model selected."
+                    : "Gemini API selected."
+                );
               }}
               onOpenAuth={(mode) => setActiveView(mode)}
               onSignOut={handleSignOut}

@@ -11,6 +11,8 @@ export type AppView =
 
 export type ResponseStyle = "balanced" | "concise" | "step-by-step";
 
+export type LLMProvider = "gemini" | "ollama";
+
 export type RegulationScope =
   | "Academic Regulations 2024-25"
   | "Exams & Hall Tickets"

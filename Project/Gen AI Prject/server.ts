@@ -12,6 +12,8 @@ const __dirname = path.dirname(__filename);
 const PORT = Number(process.env.PORT) || 3000;
 const isProduction = process.env.NODE_ENV === "production";
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const OLLAMA_BASE_URL = (process.env.OLLAMA_BASE_URL || "http://127.0.0.1:11434").replace(/\/$/, "");
+const OLLAMA_MODEL = process.env.OLLAMA_MODEL || "llama3.2";
 const MAX_MESSAGES = 40;
 const MAX_MESSAGE_CHARS = 12000;
 const MAX_TOTAL_CHARS = 100000;
@@ -121,20 +123,43 @@ async function startServer() {
   });
 
   app.get("/api/readiness", (_req, res) => {
-    const configured = Boolean(process.env.GEMINI_API_KEY);
-    res.status(configured ? 200 : 503).json({
-      ok: configured,
+    const geminiConfigured = Boolean(process.env.GEMINI_API_KEY);
+    res.status(geminiConfigured ? 200 : 503).json({
+      ok: geminiConfigured,
       service: "klh-ai-campus-assistant",
-      geminiConfigured: configured,
-      model: GEMINI_MODEL,
+      geminiConfigured,
+      geminiModel: GEMINI_MODEL,
+      ollama: {
+        baseUrl: OLLAMA_BASE_URL,
+        model: OLLAMA_MODEL,
+        configured: true,
+      },
     });
   });
 
   app.post("/api/chat", async (req, res) => {
     const requestId = crypto.randomUUID();
     res.setHeader("X-Request-Id", requestId);
+    const {
+      messages = [],
+      scope = "Academic Regulations 2024-25",
+      userRole = "student",
+      responseStyle = "balanced",
+      provider = "gemini",
+      attachment = null,
+    } = req.body ?? {};
+
+    if (provider !== "gemini" && provider !== "ollama") {
+      res.status(400).json({
+        code: "INVALID_PROVIDER",
+        requestId,
+        error: "Provider must be either gemini or ollama.",
+      });
+      return;
+    }
+
     const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) {
+    if (provider === "gemini" && !apiKey) {
       res.status(503).json({
         code: "GEMINI_NOT_CONFIGURED",
         requestId,
@@ -143,14 +168,6 @@ async function startServer() {
       });
       return;
     }
-
-    const {
-      messages = [],
-      scope = "Academic Regulations 2024-25",
-      userRole = "student",
-      responseStyle = "balanced",
-      attachment = null,
-    } = req.body ?? {};
 
     if (
       !Array.isArray(messages) ||
@@ -185,17 +202,6 @@ async function startServer() {
       });
       return;
     }
-
-    const ai = new GoogleGenAI({
-      apiKey,
-      // System/developer instructions are currently served by the beta API.
-      apiVersion: "v1beta",
-      httpOptions: {
-        headers: {
-          "User-Agent": "aistudio-build",
-        },
-      },
-    });
 
     const formattedContents = messages.map(
       (
@@ -233,22 +239,83 @@ async function startServer() {
     res.setHeader("Connection", "keep-alive");
 
     try {
-      const stream = await ai.models.generateContentStream({
-        model: GEMINI_MODEL,
-        contents: formattedContents,
-        config: {
-          systemInstruction: buildSystemInstruction(
-            scope,
-            userRole,
-            responseStyle
-          ),
-        },
-      });
+      const systemInstruction = buildSystemInstruction(
+        scope,
+        userRole,
+        responseStyle
+      );
 
-      for await (const chunk of stream) {
-        const text = chunk.text;
-        if (text) {
-          res.write(`data: ${JSON.stringify({ text, requestId })}\n\n`);
+      if (provider === "gemini") {
+        const ai = new GoogleGenAI({
+          apiKey: apiKey as string,
+          // System/developer instructions are currently served by the beta API.
+          apiVersion: "v1beta",
+          httpOptions: {
+            headers: {
+              "User-Agent": "aistudio-build",
+            },
+          },
+        });
+
+        const stream = await ai.models.generateContentStream({
+          model: GEMINI_MODEL,
+          contents: formattedContents,
+          config: { systemInstruction },
+        });
+
+        for await (const chunk of stream) {
+          const text = chunk.text;
+          if (text) {
+            res.write(`data: ${JSON.stringify({ text, requestId })}\n\n`);
+          }
+        }
+      } else {
+        const ollamaMessages = [
+          { role: "system", content: systemInstruction },
+          ...messages.map((msg: { role: string; content: string }, index: number) => {
+            const isLastMessage = index === messages.length - 1;
+            let content = msg.content;
+            if (isLastMessage && attachment?.textContent && msg.role === "user") {
+              content += `\n\n[Attached Document: ${attachment.name}]\n${attachment.textContent}`;
+            }
+            return {
+              role: msg.role === "assistant" ? "assistant" : "user",
+              content,
+            };
+          }),
+        ];
+
+        const ollamaResponse = await fetch(`${OLLAMA_BASE_URL}/api/chat`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: OLLAMA_MODEL,
+            messages: ollamaMessages,
+            stream: true,
+          }),
+        });
+
+        if (!ollamaResponse.ok || !ollamaResponse.body) {
+          const detail = await ollamaResponse.text().catch(() => "");
+          throw new Error(`Ollama request failed (${ollamaResponse.status}): ${detail}`);
+        }
+
+        const reader = ollamaResponse.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() ?? "";
+          for (const line of lines) {
+            if (!line.trim()) continue;
+            const chunk = JSON.parse(line) as { message?: { content?: string }; error?: string };
+            if (chunk.error) throw new Error(chunk.error);
+            const text = chunk.message?.content;
+            if (text) res.write(`data: ${JSON.stringify({ text, requestId })}\n\n`);
+          }
         }
       }
 
@@ -256,11 +323,16 @@ async function startServer() {
       res.end();
     } catch (error) {
       const failure = describeGeminiFailure(error);
-      console.error(`Gemini API error [${requestId}] (${failure.code}):`, failure.logMessage);
+      const code = provider === "ollama" ? "OLLAMA_UNAVAILABLE" : failure.code;
+      const message =
+        provider === "ollama"
+          ? "The local Ollama model is unavailable. Start Ollama and pull the configured model before trying again."
+          : failure.message;
+      console.error(`${provider} API error [${requestId}] (${code}):`, failure.logMessage);
       res.write(
         `data: ${JSON.stringify({
-          error: failure.message,
-          code: failure.code,
+          error: message,
+          code,
           requestId,
         })}\n\n`
       );

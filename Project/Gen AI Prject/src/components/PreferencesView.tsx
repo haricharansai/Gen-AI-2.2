@@ -2,6 +2,7 @@ import { REGULATION_SCOPES } from "../data/campusKnowledge";
 import type {
   RegulationScope,
   ResponseStyle,
+  LLMProvider,
   ThemeMode,
   UserAccount,
 } from "../types";
@@ -10,10 +11,12 @@ interface PreferencesViewProps {
   theme: ThemeMode;
   defaultScope: RegulationScope;
   responseStyle: ResponseStyle;
+  llmProvider: LLMProvider;
   user: UserAccount;
   onToggleTheme: (mode: ThemeMode) => void;
   onChangeDefaultScope: (scope: RegulationScope) => void;
   onChangeResponseStyle: (style: ResponseStyle) => void;
+  onChangeLLMProvider: (provider: LLMProvider) => void;
   onOpenAuth: (mode: "signin" | "signup") => void;
   onSignOut: () => void;
   onResetAllHistory: () => void;
@@ -23,10 +26,12 @@ export function PreferencesView({
   theme,
   defaultScope,
   responseStyle,
+  llmProvider,
   user,
   onToggleTheme,
   onChangeDefaultScope,
   onChangeResponseStyle,
+  onChangeLLMProvider,
   onOpenAuth,
   onSignOut,
   onResetAllHistory,
@@ -134,6 +139,48 @@ export function PreferencesView({
 
         {/* Assistant Defaults */}
         <section className="rounded-2xl bg-white dark:bg-[#161b26] border border-[#e3e2e4] dark:border-[#283142] p-5 flex flex-col gap-5">
+          <div>
+            <span className="block font-display text-[15px] font-semibold text-[#1b1c1e] dark:text-[#f0f6fc] mb-1">
+              AI Model Provider
+            </span>
+            <p className="text-[13px] text-[#45464d] dark:text-[#94a3b8] mb-3">
+              Choose the model used for new responses. Ollama requires a local model running on this computer.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl">
+              {(
+                [
+                  { id: "gemini", label: "Gemini API", detail: "Cloud model with stronger general performance" },
+                  { id: "ollama", label: "Ollama Local", detail: "Private local model at localhost:11434" },
+                ] as const
+              ).map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => onChangeLLMProvider(option.id)}
+                  className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
+                    llmProvider === option.id
+                      ? "border-2 border-[#0f172a] dark:border-blue-500 bg-[#faf9fb] dark:bg-[#0d1117]"
+                      : "border-[#e3e2e4] dark:border-[#283142] hover:bg-[#f4f3f5] dark:hover:bg-[#1c2230]"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-[13.5px] font-semibold text-[#1b1c1e] dark:text-[#f0f6fc]">
+                      {option.label}
+                    </span>
+                    {llmProvider === option.id && (
+                      <span className="material-symbols-outlined text-[18px] text-[#0051d5] dark:text-blue-400">
+                        check_circle
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[12px] text-[#45464d] dark:text-[#94a3b8] mt-1">
+                    {option.detail}
+                  </p>
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div>
             <label
               htmlFor="default-scope"
