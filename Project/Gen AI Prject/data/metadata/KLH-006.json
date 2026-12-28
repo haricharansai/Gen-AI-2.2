@@ -1,0 +1,13 @@
+{
+  "document_id": "KLH-006",
+  "title": "IIC-1",
+  "category": "innovation_and_incubation",
+  "raw_file": "IIC-1.pdf",
+  "extracted_file": "data\\extracted\\KLH-006_iic_1.txt",
+  "source_url": "",
+  "file_type": "pdf",
+  "collected_date": "2026-12-21",
+  "verification_status": "needs_review",
+  "notes": "",
+  "cleaned_file": "data\\cleaned\\KLH-006_iic_1.md"
+}

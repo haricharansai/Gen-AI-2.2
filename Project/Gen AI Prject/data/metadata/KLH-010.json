@@ -1,0 +1,13 @@
+{
+  "document_id": "KLH-010",
+  "title": "SDC-1",
+  "category": "student_development",
+  "raw_file": "SDC-1.pdf",
+  "extracted_file": "data\\extracted\\KLH-010_sdc_1.txt",
+  "source_url": "",
+  "file_type": "pdf",
+  "collected_date": "2026-12-21",
+  "verification_status": "needs_review",
+  "notes": "",
+  "cleaned_file": "data\\cleaned\\KLH-010_sdc_1.md"
+}

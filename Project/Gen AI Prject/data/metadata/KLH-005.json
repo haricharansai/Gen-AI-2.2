@@ -1,0 +1,13 @@
+{
+  "document_id": "KLH-005",
+  "title": "fees",
+  "category": "fees",
+  "raw_file": "fees.png",
+  "extracted_file": "data\\extracted\\KLH-005_fees.txt",
+  "source_url": "",
+  "file_type": "image",
+  "collected_date": "2026-12-21",
+  "verification_status": "needs_review",
+  "notes": "",
+  "cleaned_file": "data\\cleaned\\KLH-005_fees.md"
+}

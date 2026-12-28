@@ -1,0 +1,13 @@
+{
+  "document_id": "KLH-002",
+  "title": "Bus",
+  "category": "transportation",
+  "raw_file": "Bus.png",
+  "extracted_file": "data\\extracted\\KLH-002_bus.txt",
+  "source_url": "",
+  "file_type": "image",
+  "collected_date": "2026-12-21",
+  "verification_status": "needs_review",
+  "notes": "",
+  "cleaned_file": "data\\cleaned\\KLH-002_bus.md"
+}

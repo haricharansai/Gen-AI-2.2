@@ -1,0 +1,12 @@
+document_id,title,category,raw_file,extracted_file,cleaned_file,source_url,file_type,collected_date,verification_status,notes
+KLH-001,AICTE Mandatory Disclosure KL Hyderabad Bowrampet 2025-26-1,university_information,AICTE_Mandatory_Disclosure_KL_Hyderabad_Bowrampet_2025-26-1.pdf,data\extracted\KLH-001_aicte_mandatory_disclosure_kl_hyderabad_bowrampet_2025_26_1.txt,data\cleaned\KLH-001_aicte_mandatory_disclosure_kl_hyderabad_bowrampet_2025_26_1.md,,pdf,2026-12-21,needs_review,
+KLH-002,Bus,transportation,Bus.png,data\extracted\KLH-002_bus.txt,data\cleaned\KLH-002_bus.md,,image,2026-12-21,needs_review,
+KLH-003,Engg-UG-Scholarships-2025,scholarships,Engg-UG-Scholarships-2025.pdf,data\extracted\KLH-003_engg_ug_scholarships_2025.txt,data\cleaned\KLH-003_engg_ug_scholarships_2025.md,,pdf,2026-12-21,needs_review,
+KLH-004,Equal-Oppertunity-cell compressed,student_support,Equal-Oppertunity-cell_compressed.pdf,data\extracted\KLH-004_equal_oppertunity_cell_compressed.txt,data\cleaned\KLH-004_equal_oppertunity_cell_compressed.md,,pdf,2026-12-21,needs_review,
+KLH-005,fees,fees,fees.png,data\extracted\KLH-005_fees.txt,data\cleaned\KLH-005_fees.md,,image,2026-12-21,needs_review,
+KLH-006,IIC-1,innovation_and_incubation,IIC-1.pdf,data\extracted\KLH-006_iic_1.txt,data\cleaned\KLH-006_iic_1.md,,pdf,2026-12-21,needs_review,
+KLH-007,IIC-2-1,innovation_and_incubation,IIC-2-1.pdf,data\extracted\KLH-007_iic_2_1.txt,data\cleaned\KLH-007_iic_2_1.md,,pdf,2026-12-21,needs_review,
+KLH-008,IPR-1,intellectual_property,IPR-1.pdf,data\extracted\KLH-008_ipr_1.txt,data\cleaned\KLH-008_ipr_1.md,,pdf,2026-12-21,needs_review,
+KLH-009,KLH-Bowramper-Programs-approved-by-AICTE,academic_programs,KLH-Bowramper-Programs-approved-by-AICTE.pdf,data\extracted\KLH-009_klh_bowramper_programs_approved_by_aicte.txt,data\cleaned\KLH-009_klh_bowramper_programs_approved_by_aicte.md,,pdf,2026-12-21,needs_review,
+KLH-010,SDC-1,student_development,SDC-1.pdf,data\extracted\KLH-010_sdc_1.txt,data\cleaned\KLH-010_sdc_1.md,,pdf,2026-12-21,needs_review,
+KLH-011,UGC-Mandatory-Disclosure-1,university_information,UGC-Mandatory-Disclosure-1.pdf,data\extracted\KLH-011_ugc_mandatory_disclosure_1.txt,data\cleaned\KLH-011_ugc_mandatory_disclosure_1.md,,pdf,2026-12-21,needs_review,

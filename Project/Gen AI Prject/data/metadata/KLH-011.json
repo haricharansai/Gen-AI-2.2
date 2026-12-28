@@ -1,0 +1,13 @@
+{
+  "document_id": "KLH-011",
+  "title": "UGC-Mandatory-Disclosure-1",
+  "category": "university_information",
+  "raw_file": "UGC-Mandatory-Disclosure-1.pdf",
+  "extracted_file": "data\\extracted\\KLH-011_ugc_mandatory_disclosure_1.txt",
+  "source_url": "",
+  "file_type": "pdf",
+  "collected_date": "2026-12-21",
+  "verification_status": "needs_review",
+  "notes": "",
+  "cleaned_file": "data\\cleaned\\KLH-011_ugc_mandatory_disclosure_1.md"
+}

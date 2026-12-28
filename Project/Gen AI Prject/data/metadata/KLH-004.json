@@ -1,0 +1,13 @@
+{
+  "document_id": "KLH-004",
+  "title": "Equal-Oppertunity-cell compressed",
+  "category": "student_support",
+  "raw_file": "Equal-Oppertunity-cell_compressed.pdf",
+  "extracted_file": "data\\extracted\\KLH-004_equal_oppertunity_cell_compressed.txt",
+  "source_url": "",
+  "file_type": "pdf",
+  "collected_date": "2026-12-21",
+  "verification_status": "needs_review",
+  "notes": "",
+  "cleaned_file": "data\\cleaned\\KLH-004_equal_oppertunity_cell_compressed.md"
+}

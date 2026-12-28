@@ -1,0 +1,13 @@
+{
+  "document_id": "KLH-008",
+  "title": "IPR-1",
+  "category": "intellectual_property",
+  "raw_file": "IPR-1.pdf",
+  "extracted_file": "data\\extracted\\KLH-008_ipr_1.txt",
+  "source_url": "",
+  "file_type": "pdf",
+  "collected_date": "2026-12-21",
+  "verification_status": "needs_review",
+  "notes": "",
+  "cleaned_file": "data\\cleaned\\KLH-008_ipr_1.md"
+}
